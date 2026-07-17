@@ -1,61 +1,40 @@
-package Lib;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
-public class RollingBall extends JPanel implements ActionListener {
-    private int x = 200;
-    private int y = 100;
-    private int radius = 40;
-    private double angle = 0;
-    private Timer timer;
+public class RollingBall extends JPanel {
+    private int ballX = 200; // ตำแหน่ง X เริ่มต้น
+    private int ballY = 200; // ตำแหน่ง Y เริ่มต้น
+    private int radius = 50; // รัศมีลูกบอล
 
     public RollingBall() {
-        timer = new Timer(20, this); // อัปเดตเฟรมเรตทุก 20 มิลลิวินาที
-        timer.start();
+        setPreferredSize(new Dimension(500, 400));
+        setBackground(Color.WHITE);
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
         Graphics2D g2d = (Graphics2D) g;
-        
+        // ทำให้ขอบลูกบอลเรียบเนียนขึ้น
         g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        
-        // เลื่อนจุดศูนย์กลางไปที่ตัวลูกบอล และสั่งหมุนตามมุม
-        g2d.translate(x, y);
-        g2d.rotate(angle);
-        
-        // วาดครึ่งบน
-        g2d.setColor(Color.DARK_GRAY);
-        g2d.fillArc(-radius, -radius, radius * 2, radius * 2, 0, 180);
-        
-        // วาดเส้นขอบลูกบอล
-        g2d.setColor(Color.BLACK);
-        g2d.drawOval(-radius, -radius, radius * 2, radius * 2);
-    }
 
-    @Override
-    public void actionPerformed(ActionEvent e) {
-        // กลิ้งไปทางซ้าย ค่า X ต้องลดลง
-        x -= 3; 
+        // วาดครึ่งบน (สีเทาเข้ม/ดำ)
+        g2d.setColor(Color.DARK_GRAY);
+        g2d.fillArc(ballX - radius, ballY - radius, radius * 2, radius * 2, 0, 180);
         
-        // เมื่อไปทางซ้าย มุมต้องหมุนทวนเข็มนาฬิกา (ค่าติดลบ)
-        angle -= 3.0 / radius; 
+        // วาดขอบครึ่งล่าง (สีดำ)
+        g2d.setColor(Color.BLACK);
+        g2d.drawArc(ballX - radius, ballY - radius, radius * 2, radius * 2, 180, 180);
         
-        // เช็คเงื่อนไข: ถ้าบอลหลุดขอบจอซ้ายไปแล้ว ให้ไปโผล่ที่ขอบขวา
-        if (x < -radius) {
-            x = getWidth() + radius;
-        }
-        repaint(); // สั่งให้วาดหน้าจอใหม่
+        // วาดเส้นตรงกลางแบ่งครึ่ง
+        g2d.drawLine(ballX - radius, ballY, ballX + radius, ballY); 
     }
 
     public static void main(String[] args) {
-        JFrame frame = new JFrame("Rolling Ball Animation");
-        RollingBall ballPanel = new RollingBall();
-        frame.add(ballPanel);
-        frame.setSize(500, 300);
+        JFrame frame = new JFrame("Create Ball - Static");
+        RollingBall panel = new RollingBall();
+        frame.add(panel);
+        frame.pack();
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);
